@@ -1,0 +1,1448 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#6750a4">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <title>XALIF Web2Zip Offline</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@600;700;800&family=DM+Sans:opsz,wght@9..40,400;9..40,600;9..40,700;9..40,800&family=JetBrains+Mono:wght@400;500;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="assets/css/style.css">
+  <style>
+:root {
+  --bg: #f6f3ff;
+  --surf: #ffffff;
+  --ink: #120c24;
+  --mute: #4d4468;
+  --line: #1b1430;
+  --a: #6750a4;
+  --b: #e91e8c;
+  --c: #018786;
+  --d: "Outfit", system-ui, sans-serif;
+  --t: "DM Sans", system-ui, sans-serif;
+  --m: "JetBrains Mono", ui-monospace, monospace;
+  --r: 8px;
+  --pad: 12px;
+  --safe-t: env(safe-area-inset-top, 0px);
+  --safe-b: env(safe-area-inset-bottom, 0px);
+}
+
+* { box-sizing: border-box; }
+html, body {
+  margin: 0;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+}
+body {
+  font-family: var(--t);
+  color: var(--ink);
+  background: var(--bg);
+  font-weight: 600;
+}
+
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0,0,0,0); }
+
+.app {
+  width: 100%;
+  height: 100dvh;
+  max-height: 100dvh;
+  overflow: hidden;
+  display: grid;
+  grid-template-rows: auto 1fr auto;
+  padding: calc(8px + var(--safe-t)) var(--pad) calc(8px + var(--safe-b));
+  gap: 8px;
+}
+
+header, .row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+header {
+  padding: 0;
+  min-height: 48px;
+  border-bottom: 3px solid var(--line);
+}
+
+.logo {
+  font-family: var(--d);
+  font-weight: 800;
+  font-size: 18px;
+  letter-spacing: -.03em;
+  color: var(--ink);
+  text-transform: none;
+}
+
+.tg {
+  width: 40px;
+  height: 40px;
+  border: 3px solid var(--line);
+  border-radius: var(--r);
+  display: grid;
+  place-items: center;
+  background: #0088cc;
+  color: #fff;
+}
+
+main {
+  min-height: 0;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+
+[hidden] { display: none !important; }
+
+#homeScreen, #progressPanel, #resultPanel {
+  min-height: 0;
+  height: 100%;
+  overflow: hidden;
+  flex-direction: column;
+}
+#homeScreen:not([hidden]),
+#progressPanel:not([hidden]),
+#resultPanel:not([hidden]) {
+  display: flex;
+}
+
+form {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  flex: 0 0 auto;
+}
+
+.field {
+  display: flex;
+  gap: 8px;
+  background: var(--surf);
+  border: 3px solid var(--line);
+  border-radius: var(--r);
+  padding: 6px;
+}
+
+#pageUrl, #treeSearch {
+  flex: 1;
+  min-width: 0;
+  border: 0;
+  outline: none;
+  background: transparent;
+  font: inherit;
+  font-size: 16px;
+  font-weight: 700;
+  padding: 10px 12px;
+  color: var(--ink);
+}
+
+#pageUrl::placeholder, #treeSearch::placeholder {
+  color: var(--mute);
+  font-weight: 700;
+}
+
+#submitBtn, .go, .row button, .text-btn, #historyList button:not(.regen) {
+  font: inherit;
+  border: 0;
+  cursor: pointer;
+  background: none;
+}
+
+#submitBtn, .go {
+  min-height: 44px;
+  min-width: 72px;
+  padding: 0 16px;
+  border-radius: var(--r);
+  border: 3px solid var(--line);
+  color: #fff;
+  font-weight: 800;
+  letter-spacing: .04em;
+  text-transform: uppercase;
+  background: var(--a);
+}
+
+.go {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-decoration: none;
+  margin: 8px 0;
+}
+
+.opts {
+  display: flex;
+  flex-wrap: nowrap;
+  align-items: stretch;
+  gap: 3px;
+  width: 100%;
+}
+
+.chk {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  flex: 1 1 0;
+  min-width: 0;
+  padding: 4px 2px;
+  border: 2px solid var(--line);
+  border-radius: 6px;
+  background: var(--surf);
+  color: var(--ink);
+  font-size: 8px;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0;
+  cursor: pointer;
+  user-select: none;
+  white-space: nowrap;
+}
+
+.chk input {
+  position: absolute;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.mark {
+  width: 11px;
+  height: 11px;
+  border: 2px solid var(--line);
+  border-radius: 2px;
+  background: #fff;
+  display: grid;
+  place-items: center;
+  flex: 0 0 auto;
+}
+
+.mark::after {
+  content: "";
+  width: 6px;
+  height: 3px;
+  border: 2px solid transparent;
+  border-top: 0;
+  border-right: 0;
+  transform: rotate(-45deg) translate(0, -1px);
+}
+
+.chk:has(input:checked) {
+  background: var(--a);
+  color: #fff;
+  border-color: var(--line);
+}
+
+.chk:has(input:checked) .mark {
+  background: #fff;
+  border-color: var(--line);
+}
+
+.chk:has(input:checked) .mark::after {
+  border-color: var(--a);
+}
+
+#historyList {
+  list-style: none;
+  margin: 10px 0 0;
+  padding: 8px 0 0;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-height: 0;
+  overflow: auto;
+  flex: 1;
+  counter-reset: hist;
+  border-top: 3px solid var(--line);
+}
+
+#historyList li {
+  counter-increment: hist;
+  display: grid;
+  grid-template-columns: 18px minmax(0, 1fr) auto 24px;
+  align-items: center;
+  gap: 6px;
+  height: 30px;
+  padding: 0 4px 0 8px;
+  background: var(--surf);
+  border: 2px solid var(--line);
+  border-radius: var(--r);
+}
+
+#historyList li::before {
+  content: counter(hist, decimal-leading-zero);
+  font-family: var(--m);
+  font-size: 9px;
+  font-weight: 800;
+  color: var(--a);
+}
+
+.h-url, .h-file, .h-meta {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  min-width: 0;
+}
+
+.h-url {
+  font-weight: 800;
+  font-size: 11px;
+  color: var(--ink);
+}
+
+.h-file { display: none; }
+
+.h-meta {
+  color: var(--mute);
+  font-size: 9px;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: .04em;
+}
+
+.regen {
+  width: 22px;
+  height: 22px;
+  border: 2px solid var(--line);
+  border-radius: 4px;
+  background: var(--ink);
+  color: #fff;
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  padding: 0;
+}
+.regen svg {
+  stroke: currentColor;
+  stroke-width: 1.6;
+  paint-order: stroke fill;
+}
+
+#historyList button:not(.regen), .text-btn {
+  color: var(--a);
+  font-weight: 800;
+  font-size: 12px;
+  text-transform: uppercase;
+}
+
+#progressPanel, #resultPanel { text-align: center; }
+
+.scan {
+  --p: 8;
+  width: 108px;
+  height: 108px;
+  margin: 4px auto 10px;
+  position: relative;
+  display: grid;
+  place-items: center;
+  flex: 0 0 auto;
+  border: 3px solid var(--line);
+  border-radius: var(--r);
+}
+
+.ring {
+  width: 76px;
+  height: 76px;
+  border-radius: 6px;
+  border: 3px solid var(--line);
+  background: conic-gradient(var(--a) calc(var(--p) * 1%), #efe8ff 0);
+  display: grid;
+  place-items: center;
+  z-index: 1;
+}
+
+.ring b {
+  width: 56px;
+  height: 56px;
+  border-radius: 4px;
+  background: #fff;
+  border: 2px solid var(--line);
+  display: grid;
+  place-items: center;
+  font-family: var(--m);
+  font-size: 18px;
+  font-weight: 800;
+}
+
+#nowLabel {
+  margin: 0;
+  font-family: var(--m);
+  font-size: 14px;
+  font-weight: 800;
+  letter-spacing: .12em;
+  text-transform: uppercase;
+  color: var(--ink);
+  animation: labelPulse 1.6s ease-in-out infinite;
+}
+
+#nowSub {
+  color: var(--mute);
+  font-weight: 700;
+  font-family: var(--m);
+  font-size: 11px;
+}
+
+.pills {
+  display: flex;
+  justify-content: center;
+  gap: 6px;
+  margin: 8px 0;
+  flex: 0 0 auto;
+}
+.pills i {
+  width: 18px;
+  height: 8px;
+  border-radius: 2px;
+  background: #d9d0f0;
+  border: 2px solid var(--line);
+  display: block;
+}
+.pills i.active {
+  background: var(--a);
+  animation: pillGlow .7s ease-in-out infinite;
+}
+.pills i.done { background: var(--c); }
+
+.term {
+  text-align: left;
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  margin: 0 0 8px;
+  padding: 10px;
+  border-radius: var(--r);
+  border: 3px solid var(--line);
+  background: #120c24;
+  color: #fff;
+  font-family: var(--m);
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 1.45;
+}
+
+.term .t { color: #c4b5fd; margin-right: 6px; }
+.term .ok { color: #5eead4; }
+.term .warn { color: #fbbf24; }
+.term .err { color: #fb7185; }
+.term .sys { color: #67e8f9; }
+.caret {
+  display: inline-block;
+  width: 7px;
+  height: 12px;
+  background: var(--b);
+  margin-left: 3px;
+  animation: blink .9s steps(1) infinite;
+  vertical-align: text-bottom;
+}
+
+.stats {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr;
+  gap: 8px;
+  flex: 0 0 auto;
+}
+
+.stat {
+  background: var(--surf);
+  border: 3px solid var(--line);
+  border-radius: var(--r);
+  padding: 10px 6px;
+}
+
+.stat b {
+  display: block;
+  font-family: var(--d);
+  font-size: 16px;
+  font-weight: 800;
+}
+.stat span {
+  color: var(--mute);
+  font-size: 11px;
+  font-weight: 800;
+  text-transform: uppercase;
+}
+
+.row button {
+  flex: 1;
+  min-height: 40px;
+  border-radius: var(--r);
+  border: 3px solid var(--line);
+  background: var(--surf);
+  color: var(--ink);
+  font-weight: 800;
+  text-transform: uppercase;
+}
+
+#treeSearch {
+  width: 100%;
+  margin: 8px 0;
+  background: var(--surf);
+  border: 3px solid var(--line);
+  border-radius: var(--r);
+  flex: 0 0 auto;
+}
+
+.tree {
+  text-align: left;
+  font-family: var(--m);
+  font-size: 12px;
+  font-weight: 700;
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  border: 3px solid var(--line);
+  border-radius: var(--r);
+  background: var(--surf);
+  padding: 8px;
+}
+
+.tree-item summary, .tree-file {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  padding: 4px 2px;
+}
+
+.tree-item summary { cursor: pointer; list-style: none; font-weight: 800; }
+.tree-item summary::-webkit-details-marker { display: none; }
+.tree-file .size { margin-left: auto; color: var(--mute); }
+.tree-item[hidden], .tree-file[hidden] { display: none; }
+.warn { color: #9a3412; font-size: 12px; font-weight: 800; margin-top: 6px; }
+
+footer {
+  position: relative;
+  text-align: center;
+  padding: 4px 0 0;
+  border: 0;
+  background: none;
+}
+.signature {
+  margin: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  font-family: var(--m);
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0;
+  background: none;
+  border: 0;
+  padding: 0;
+  color: var(--ink);
+}
+.sig-text {
+  font-family: var(--m);
+  font-weight: 800;
+  letter-spacing: 0;
+  color: var(--ink);
+}
+.sig-text:last-child { color: var(--a); }
+.heart {
+  display: inline-block;
+  width: auto;
+  height: auto;
+  margin: 0 1px;
+  padding: 0;
+  border: 0;
+  background: none;
+  box-shadow: none;
+  color: var(--b);
+  font-size: 12px;
+  line-height: 1;
+  letter-spacing: 0;
+  font-weight: 800;
+  transform: translateY(1px);
+  text-shadow: 0 0 6px var(--b), 0 0 12px rgba(233, 30, 140, .55);
+  animation: heartGlow 1.4s ease-in-out infinite;
+}
+
+#toasts {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  display: flex;
+  justify-content: flex-end;
+  pointer-events: none;
+}
+
+.toast {
+  pointer-events: none;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  max-width: min(46vw, 220px);
+  padding: 7px 10px 7px 8px;
+  border: 2px solid var(--line);
+  border-radius: var(--r);
+  background: #fff;
+  color: var(--ink);
+  font-family: var(--m);
+  font-size: 10px;
+  font-weight: 800;
+  line-height: 1.3;
+  letter-spacing: .02em;
+  box-shadow: 3px 3px 0 var(--line);
+  animation: toastIn .2s ease-out;
+}
+.toast::before {
+  content: "";
+  width: 4px;
+  align-self: stretch;
+  min-height: 14px;
+  border-radius: 2px;
+  background: linear-gradient(180deg, var(--a), var(--b));
+  flex: 0 0 auto;
+}
+.toast.error {
+  background: #fff5f9;
+  color: var(--b);
+}
+.toast.error::before { background: var(--b); }
+.toast.ok {
+  background: #f3fffc;
+  color: var(--c);
+}
+.toast.ok::before { background: var(--c); }
+
+@keyframes toastIn {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+:focus-visible { outline: 3px solid var(--a); outline-offset: 2px; }
+@keyframes blink { 50% { opacity: .2; } }
+@keyframes heartGlow {
+  0%,100% { text-shadow: 0 0 4px var(--b), 0 0 8px rgba(233, 30, 140, .4); opacity: 1; }
+  50% { text-shadow: 0 0 10px var(--b), 0 0 18px rgba(233, 30, 140, .8); opacity: .85; }
+}
+@keyframes pillGlow {
+  0%,100% { transform: scaleX(1); opacity: 1; }
+  50% { transform: scaleX(1.18); opacity: .7; }
+}
+@keyframes labelPulse {
+  0%,100% { opacity: 1; }
+  50% { opacity: .45; }
+}
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; } }
+
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header>
+      <span class="logo">XALIF Web2Zip</span>
+      <a class="tg" href="http://t.me/+Q06RbESuEsE2MDFl" target="_blank" rel="noopener noreferrer" aria-label="Telegram">
+        <svg viewBox="0 0 24 24" width="18" height="18"><path fill="currentColor" d="M21.5 3.4c.3-.9-.5-1.6-1.3-1.3L2.7 9.1c-.9.3-.9 1.6.1 1.8l4.7 1.1 1.8 5.8c.3.9 1.4 1.1 2 .4l2.6-2.7 4.6 3.4c.8.6 1.9.1 2.1-.9l2.9-14.6zM9.4 12.7l8.2-5.1-6.4 6.9-.3 3.1-1.5-4.9z"/></svg>
+      </a>
+    </header>
+
+    <main>
+      <section id="homeScreen">
+        <form id="packForm" novalidate>
+          <label class="sr-only" for="pageUrl">URL</label>
+          <div class="field">
+            <input id="pageUrl" type="url" inputmode="url" autocomplete="url" placeholder="https://" required>
+            <button type="submit" id="submitBtn" aria-label="Pack">Go</button>
+          </div>
+          <div class="opts" id="optionsPanel">
+            <label class="chk"><input type="checkbox" id="optImages" checked><span class="mark"></span>Img</label>
+            <label class="chk"><input type="checkbox" id="optFonts" checked><span class="mark"></span>Font</label>
+            <label class="chk"><input type="checkbox" id="optJs" checked><span class="mark"></span>JS</label>
+            <label class="chk"><input type="checkbox" id="optCss" checked><span class="mark"></span>CSS</label>
+            <label class="chk"><input type="checkbox" id="optInline"><span class="mark"></span>Inline</label>
+            <label class="chk"><input type="checkbox" id="optPage" checked><span class="mark"></span>Page</label>
+            <label class="chk"><input type="checkbox" id="optLinks"><span class="mark"></span>Links</label>
+            <select id="optDepth" class="sr-only" aria-label="Depth">
+              <option value="0" selected>Page</option>
+              <option value="1">Links</option>
+            </select>
+          </div>
+        </form>
+        <ul id="historyList"></ul>
+      </section>
+
+      <section id="progressPanel" hidden>
+        <div class="scan" id="ring">
+          <div class="ring"><b id="ringPct">0</b></div>
+        </div>
+        <p id="nowLabel">Working</p>
+        <small id="nowSub"></small>
+        <div class="pills" id="stepsList">
+          <i data-step="fetch"></i><i data-step="parse"></i><i data-step="assets"></i><i data-step="rewrite"></i><i data-step="zip"></i><i data-step="done"></i>
+        </div>
+        <div class="term" id="term" aria-live="polite"></div>
+        <button type="button" class="text-btn" id="cancelBtn">Stop</button>
+      </section>
+
+      <section id="resultPanel" hidden>
+        <div class="stats" id="summaryGrid"></div>
+        <a class="go" id="downloadBtn" href="#">Save ZIP <span id="zipSizeLabel"></span></a>
+        <div class="row">
+          <button type="button" id="copyUrlBtn">Copy</button>
+          <button type="button" id="shareBtn">Share</button>
+          <button type="button" id="anotherBtn">New</button>
+        </div>
+        <input type="search" id="treeSearch" placeholder="Files" aria-label="Filter">
+        <div id="fileTree" class="tree"></div>
+        <div id="warningBox" class="warn" hidden></div>
+      </section>
+    </main>
+
+    <footer>
+      <p class="signature"><span class="sig-text">Developed With</span><span class="heart">♥</span><span class="sig-text">DARK XALIF</span></p>
+      <div id="toasts" aria-live="polite"></div>
+    </footer>
+  </div>
+  <script>
+(() => {
+  "use strict";
+
+  const STORAGE_OPTS = "XALIF-options";
+  const STORAGE_HISTORY = "XALIF-history";
+  const $ = (id) => document.getElementById(id);
+
+  const form = $("packForm");
+  const urlInput = $("pageUrl");
+  const submitBtn = $("submitBtn");
+  const cancelBtn = $("cancelBtn");
+  const homeScreen = $("homeScreen");
+  const nowLabel = $("nowLabel");
+  const nowSub = $("nowSub");
+  const ring = $("ring");
+  const ringPct = $("ringPct");
+  const progressPanel = $("progressPanel");
+  const resultPanel = $("resultPanel");
+  const stepsList = $("stepsList");
+  const summaryGrid = $("summaryGrid");
+  const fileTree = $("fileTree");
+  const treeSearch = $("treeSearch");
+  const downloadBtn = $("downloadBtn");
+  const zipSizeLabel = $("zipSizeLabel");
+  const copyUrlBtn = $("copyUrlBtn");
+  const anotherBtn = $("anotherBtn");
+  const shareBtn = $("shareBtn");
+  const warningBox = $("warningBox");
+  const historyList = $("historyList");
+  const toasts = $("toasts");
+  const term = $("term");
+  const optImages = $("optImages");
+  const optFonts = $("optFonts");
+  const optJs = $("optJs");
+  const optCss = $("optCss");
+  const optInline = $("optInline");
+  const optPage = $("optPage");
+  const optLinks = $("optLinks");
+  const optDepth = $("optDepth");
+
+  let csrf = "";
+  let abortCtrl = null;
+  let lastResult = null;
+  let zipBlob = null;
+  let zipName = "XALIF-web2zip-site.zip";
+  let zipUrl = "";
+  let packFiles = Object.create(null);
+  let toastTimer = 0;
+
+  const CRC32 = (() => {
+    const t = new Uint32Array(256);
+    for (let n = 0; n < 256; n++) {
+      let c = n;
+      for (let k = 0; k < 8; k++) c = (c & 1) ? (0xedb88320 ^ (c >>> 1)) : (c >>> 1);
+      t[n] = c >>> 0;
+    }
+    return t;
+  })();
+
+  const steps = ["fetch", "parse", "assets", "rewrite", "zip", "done"];
+
+  function toast(message, type) {
+    if (toastTimer) clearTimeout(toastTimer);
+    const el = document.createElement("div");
+    el.className = "toast" + (type === "error" ? " error" : type === "ok" ? " ok" : "");
+    el.textContent = message;
+    toasts.replaceChildren(el);
+    toastTimer = setTimeout(() => { if (el.parentNode) el.remove(); toastTimer = 0; }, 2800);
+  }
+
+  function saveOptions() {
+    localStorage.setItem(STORAGE_OPTS, JSON.stringify({
+      images: optImages.checked,
+      fonts: optFonts.checked,
+      js: optJs.checked,
+      css: optCss.checked,
+      inline: optInline.checked,
+      depth: optDepth.value,
+    }));
+  }
+
+  function loadOptions() {
+    try {
+      const o = JSON.parse(localStorage.getItem(STORAGE_OPTS) || "null");
+      if (!o) return;
+      optImages.checked = o.images !== false;
+      optFonts.checked = o.fonts !== false;
+      optJs.checked = o.js !== false;
+      optCss.checked = o.css !== false;
+      optInline.checked = !!o.inline;
+      optDepth.value = String(o.depth ?? "0");
+    } catch { /* ignore */ }
+  }
+
+  function getHistory() {
+    try {
+      const data = JSON.parse(localStorage.getItem(STORAGE_HISTORY) || "[]");
+      return Array.isArray(data) ? data.slice(0, 10) : [];
+    } catch { return []; }
+  }
+
+  function setHistory(items) {
+    localStorage.setItem(STORAGE_HISTORY, JSON.stringify(items.slice(0, 10)));
+    renderHistory();
+  }
+
+  function hostOf(url) {
+    try { return new URL(url).hostname; } catch { return url || ""; }
+  }
+
+  function timeOf(ts) {
+    const d = new Date(ts);
+    if (!ts || Number.isNaN(d.getTime())) return "";
+    return [d.getHours(), d.getMinutes()].map((n) => String(n).padStart(2, "0")).join(":");
+  }
+
+  function syncDepthUi() {
+    const links = String(optDepth.value) === "1";
+    optPage.checked = !links;
+    optLinks.checked = links;
+  }
+
+  function setDepth(v) {
+    optDepth.value = String(v);
+    syncDepthUi();
+    saveOptions();
+  }
+
+  function renderHistory() {
+    const items = getHistory();
+    historyList.innerHTML = "";
+    items.forEach((item) => {
+      const li = document.createElement("li");
+      const urlEl = document.createElement("span");
+      urlEl.className = "h-url";
+      urlEl.textContent = item.source || hostOf(item.url) || item.url;
+      const meta = document.createElement("span");
+      meta.className = "h-meta";
+      const bits = [];
+      if (item.files) bits.push(item.files + "f");
+      if (item.size) bits.push(item.size);
+      const t = timeOf(item.at);
+      if (t) bits.push(t);
+      meta.textContent = bits.join(" · ");
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "regen";
+      btn.setAttribute("aria-label", "Regenerate");
+      btn.innerHTML = '<svg viewBox="0 0 24 24" width="13" height="13"><path fill="currentColor" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" d="M17.65 6.35A7.95 7.95 0 0 0 12 4V1L7 6l5 5V7a6 6 0 1 1-6 6H4a8 8 0 1 0 13.65-6.65z"/></svg>';
+      btn.addEventListener("click", () => {
+        urlInput.value = item.url;
+        processUrl();
+      });
+      li.append(urlEl, meta, btn);
+      historyList.appendChild(li);
+    });
+  }
+
+  function show(el) {
+    homeScreen.hidden = el !== homeScreen;
+    progressPanel.hidden = el !== progressPanel;
+    resultPanel.hidden = el !== resultPanel;
+  }
+
+  function isPublicUrl(raw) {
+    try {
+      const u = new URL(raw);
+      if (u.protocol !== "http:" && u.protocol !== "https:") return false;
+      const h = u.hostname.toLowerCase();
+      if (h === "localhost" || h.endsWith(".localhost")) return false;
+      if (h === "0.0.0.0" || h === "::1" || h === "[::1]") return false;
+      if (/^(127|10|169\.254)\./.test(h)) return false;
+      if (/^192\.168\./.test(h)) return false;
+      if (/^172\.(1[6-9]|2\d|3[0-1])\./.test(h)) return false;
+      return true;
+    } catch {
+      return false;
+    }
+  }
+
+  function fail(message) {
+    submitBtn.disabled = false;
+    abortCtrl = null;
+    show(homeScreen);
+    toast(message || "Could not pack this page.", "error");
+  }
+
+  function ts() {
+    const d = new Date();
+    return [d.getHours(), d.getMinutes(), d.getSeconds()].map((n) => String(n).padStart(2, "0")).join(":");
+  }
+
+  function log(lvl, msg) {
+    const line = document.createElement("div");
+    line.className = lvl || "sys";
+    const time = document.createElement("span");
+    time.className = "t";
+    time.textContent = ts();
+    line.append(time, document.createTextNode(msg));
+    const caret = term.querySelector(".caret");
+    if (caret) caret.remove();
+    term.appendChild(line);
+    const c = document.createElement("span");
+    c.className = "caret";
+    term.appendChild(c);
+    term.scrollTop = term.scrollHeight;
+  }
+
+  function setProgress(percent, activeStep, sub) {
+    const p = Math.max(0, Math.min(100, Number(percent) || 0));
+    ring.style.setProperty("--p", String(p));
+    ringPct.textContent = String(Math.round(p));
+    if (nowLabel && activeStep) nowLabel.textContent = activeStep;
+    if (nowSub) nowSub.textContent = sub || "";
+    [...stepsList.querySelectorAll("[data-step]")].forEach((el) => {
+      const key = el.getAttribute("data-step");
+      el.classList.remove("active", "done");
+      const idx = steps.indexOf(key);
+      const current = steps.indexOf(activeStep);
+      if (idx < current) el.classList.add("done");
+      if (idx === current) el.classList.add("active");
+    });
+  }
+
+  function formatBytes(n) {
+    if (n < 1024) return n + " B";
+    if (n < 1048576) return (n / 1024).toFixed(1) + " KB";
+    return (n / 1048576).toFixed(2) + " MB";
+  }
+
+  function b64ToBytes(b64) {
+    const bin = atob(b64);
+    const bytes = new Uint8Array(bin.length);
+    for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+    return bytes;
+  }
+
+  function b64ToBlob(b64) {
+    return new Blob([b64ToBytes(b64)], { type: "application/zip" });
+  }
+
+  function u16(n) {
+    const b = new Uint8Array(2);
+    b[0] = n & 255;
+    b[1] = (n >>> 8) & 255;
+    return b;
+  }
+
+  function u32(n) {
+    const b = new Uint8Array(4);
+    b[0] = n & 255;
+    b[1] = (n >>> 8) & 255;
+    b[2] = (n >>> 16) & 255;
+    b[3] = (n >>> 24) & 255;
+    return b;
+  }
+
+  function concat(parts) {
+    let len = 0;
+    for (const p of parts) len += p.length;
+    const out = new Uint8Array(len);
+    let o = 0;
+    for (const p of parts) { out.set(p, o); o += p.length; }
+    return out;
+  }
+
+  function crc32(buf) {
+    let c = 0xffffffff;
+    for (let i = 0; i < buf.length; i++) c = CRC32[(c ^ buf[i]) & 255] ^ (c >>> 8);
+    return (c ^ 0xffffffff) >>> 0;
+  }
+
+  function zipStore(files) {
+    const enc = new TextEncoder();
+    const locals = [];
+    const centrals = [];
+    let offset = 0;
+    let count = 0;
+    for (const [name, data] of Object.entries(files)) {
+      const n = enc.encode(String(name).replace(/\\/g, "/"));
+      const crc = crc32(data);
+      const size = data.length;
+      const local = concat([
+        u32(0x04034b50), u16(20), u16(0x0800), u16(0), u16(0), u16(0),
+        u32(crc), u32(size), u32(size), u16(n.length), u16(0), n, data,
+      ]);
+      const central = concat([
+        u32(0x02014b50), u16(20), u16(20), u16(0x0800), u16(0), u16(0), u16(0),
+        u32(crc), u32(size), u32(size), u16(n.length), u16(0), u16(0), u16(0),
+        u16(0), u32(0), u32(offset), n,
+      ]);
+      locals.push(local);
+      centrals.push(central);
+      offset += local.length;
+      count++;
+    }
+    const localAll = concat(locals);
+    const centralAll = concat(centrals);
+    const end = concat([u32(0x06054b50), u16(0), u16(0), u16(count), u16(count), u32(centralAll.length), u32(localAll.length), u16(0)]);
+    return new Blob([localAll, centralAll, end], { type: "application/zip" });
+  }
+
+  function bindZipBlob(blob, name) {
+    if (zipUrl) URL.revokeObjectURL(zipUrl);
+    zipBlob = blob;
+    zipName = name || "XALIF-web2zip-site.zip";
+    zipUrl = URL.createObjectURL(zipBlob);
+    downloadBtn.href = zipUrl;
+    downloadBtn.setAttribute("download", zipName);
+  }
+
+  function bindZip(data) {
+    bindZipBlob(b64ToBlob(data.zip_b64), data.filename || "XALIF-web2zip-site.zip");
+  }
+
+  function renderTree(node, query) {
+    const q = (query || "").trim().toLowerCase();
+    if (node.type === "file") {
+      const row = document.createElement("div");
+      row.className = "tree-file";
+      if (q && !node.name.toLowerCase().includes(q) && !(node.path || "").toLowerCase().includes(q)) row.hidden = true;
+      row.innerHTML = "<span></span><span class=\"size\"></span>";
+      row.children[0].textContent = node.name;
+      row.children[1].textContent = formatBytes(node.size || 0);
+      return row;
+    }
+    const det = document.createElement("details");
+    det.className = "tree-item";
+    det.open = true;
+    const sum = document.createElement("summary");
+    sum.textContent = node.name;
+    det.appendChild(sum);
+    (node.children || []).forEach((child) => det.appendChild(renderTree(child, query)));
+    if (q) {
+      const visible = [...det.querySelectorAll(".tree-file")].some((el) => !el.hidden);
+      if (!visible && !node.name.toLowerCase().includes(q)) det.hidden = true;
+    }
+    return det;
+  }
+
+  function showResult(data) {
+    lastResult = data;
+    if (data.zip_b64) bindZip(data);
+    setProgress(100, "done", "");
+    show(resultPanel);
+    const counts = data.type_counts || {};
+    const cards = [
+      [data.file_count, "files"],
+      [data.zip_size_label, "zip"],
+      [counts.img || 0, "img"],
+    ];
+    summaryGrid.innerHTML = "";
+    cards.forEach(([value, label]) => {
+      const el = document.createElement("div");
+      el.className = "stat";
+      el.innerHTML = "<b></b><span></span>";
+      el.querySelector("b").textContent = String(value);
+      el.querySelector("span").textContent = label;
+      summaryGrid.appendChild(el);
+    });
+    fileTree.innerHTML = "";
+    fileTree.appendChild(renderTree(data.tree || { name: "package", type: "folder", children: [] }, ""));
+    zipSizeLabel.textContent = data.zip_size_label ? " · " + data.zip_size_label : "";
+    warningBox.hidden = !(data.warnings && data.warnings.length);
+    warningBox.textContent = (data.warnings || []).join(" ");
+    const packedUrl = urlInput.value.trim();
+    const hist = getHistory().filter((h) => h.url !== packedUrl);
+    hist.unshift({
+      url: packedUrl,
+      source: data.source || hostOf(packedUrl),
+      filename: data.filename,
+      files: data.file_count,
+      size: data.zip_size_label,
+      at: Date.now(),
+    });
+    setHistory(hist);
+  }
+
+  function handleEvent(event, data) {
+    if (!data || typeof data !== "object") return;
+    if (event === "blob" && data.path && data.b64) {
+      packFiles[data.path] = b64ToBytes(data.b64);
+      return;
+    }
+    if (event === "log") { log(data.lvl || "sys", data.msg || ""); return; }
+    if (event === "step") { setProgress(data.percent, data.id, ""); return; }
+    if (event === "progress") { setProgress(data.percent, "assets", (data.current || 0) + "/" + (data.total || 0)); return; }
+    if (event === "done") { showResult(data); toast("Saved", "ok"); return; }
+    if (event === "error") {
+      if (data.csrf) csrf = data.csrf;
+      throw new Error(data.error || "Failed");
+    }
+  }
+
+  function finishPartial() {
+    const names = Object.keys(packFiles);
+    if (!names.length) return false;
+    const files = names.map((path) => ({
+      path,
+      size: packFiles[path].length,
+      name: path.split("/").pop(),
+    }));
+    const blob = zipStore(packFiles);
+    const packedUrl = urlInput.value.trim();
+    bindZipBlob(blob, "XALIF-web2zip-" + (hostOf(packedUrl) || "site") + ".zip");
+    showResult({
+      filename: zipName,
+      source: packedUrl,
+      tree: { name: "package", type: "folder", children: files.map((f) => ({ type: "file", name: f.name, path: f.path, size: f.size })) },
+      files,
+      file_count: files.length,
+      zip_size_label: formatBytes(blob.size),
+      type_counts: {},
+      warnings: ["Stopped. Packed files downloaded so far."],
+    });
+    toast("Packed " + files.length, "ok");
+    return true;
+  }
+
+  function parseSseBlock(block) {
+    let event = "message";
+    const dataLines = [];
+    block.split("\n").forEach((line) => {
+      if (line.startsWith("event:")) event = line.slice(6).trim();
+      else if (line.startsWith("data:")) dataLines.push(line.slice(5).trim());
+    });
+    if (!dataLines.length) return null;
+    try {
+      return { event, data: JSON.parse(dataLines.join("\n")) };
+    } catch {
+      return null;
+    }
+  }
+
+  function applySseText(text) {
+    String(text).replace(/^\uFEFF/, "").split("\n\n").forEach((part) => {
+      if (!part.trim()) return;
+      const parsed = parseSseBlock(part);
+      if (parsed) handleEvent(parsed.event, parsed.data);
+    });
+  }
+
+  function parseJsonSafe(text) {
+    const t = String(text || "").replace(/^\uFEFF/, "").trim();
+    if (!t) return null;
+    try { return JSON.parse(t); } catch { return null; }
+  }
+
+  function friendlyError(err) {
+    const m = String((err && err.message) || err || "");
+    if (/JSON|Unexpected token|is not valid|<!DOCTYPE|<\?php/i.test(m)) return "Could not pack this page.";
+    if (/Failed to fetch|NetworkError|Load failed/i.test(m)) return "Could not reach packer.";
+    return m || "Could not pack this page.";
+  }
+
+  function makeCsrf() {
+    const b = new Uint8Array(32);
+    crypto.getRandomValues(b);
+    return Array.from(b, (x) => x.toString(16).padStart(2, "0")).join("");
+  }
+
+  function joinUrl(base, rel) {
+    try { return new URL(rel, base).href; } catch { return ""; }
+  }
+
+  function localPath(abs, fallback) {
+    try {
+      const u = new URL(abs);
+      let p = decodeURIComponent(u.pathname || "/").replace(/^\/+/, "");
+      if (!p || p.endsWith("/")) p += fallback;
+      return p.replace(/[^a-zA-Z0-9._/-]+/g, "_");
+    } catch {
+      return fallback;
+    }
+  }
+
+  function cssUrls(css, base) {
+    const out = [];
+    String(css).replace(/url\((['"]?)([^'")]+)\1\)/gi, (_, _q, u) => {
+      const t = String(u || "").trim();
+      if (t && !/^data:|^javascript:/i.test(t)) out.push(joinUrl(base, t));
+      return _;
+    });
+    String(css).replace(/@import\s+(?:url\()?['"]?([^'")\s]+)['"]?\)?/gi, (_, u) => {
+      const t = String(u || "").trim();
+      if (t && !/^data:/i.test(t)) out.push(joinUrl(base, t));
+      return _;
+    });
+    return out;
+  }
+
+  async function getBytes(abs, signal) {
+    try {
+      const r = await fetch(abs, { signal, mode: "cors", credentials: "omit" });
+      if (!r.ok) return null;
+      return new Uint8Array(await r.arrayBuffer());
+    } catch {
+      return null;
+    }
+  }
+
+  async function clientPack(pageUrl, signal) {
+    setProgress(8, "fetch", "");
+    log("sys", "on-device pack");
+    const page = await fetch(pageUrl, { signal, mode: "cors", credentials: "omit" });
+    if (!page.ok) throw new Error("Could not fetch page.");
+    const finalUrl = page.url || pageUrl;
+    const htmlText = await page.text();
+    setProgress(22, "parse", "");
+    const doc = new DOMParser().parseFromString(htmlText, "text/html");
+    const map = Object.create(null);
+    const files = Object.create(null);
+    packFiles = Object.create(null);
+
+    const inflight = Object.create(null);
+
+    function put(rel, bytes) {
+      let name = rel || "file.bin";
+      if (files[name]) {
+        const i = name.lastIndexOf(".");
+        name = (i > 0 ? name.slice(0, i) : name) + "-" + Object.keys(files).length + (i > 0 ? name.slice(i) : "");
+      }
+      files[name] = bytes;
+      packFiles[name] = bytes;
+      return name;
+    }
+
+    async function grab(abs, fallback) {
+      if (!abs) return "";
+      if (map[abs]) return map[abs];
+      if (inflight[abs]) return inflight[abs];
+      if (!isPublicUrl(abs)) return abs;
+      inflight[abs] = (async () => {
+        const rel = localPath(abs, fallback);
+        map[abs] = rel;
+        const bytes = await getBytes(abs, signal);
+        if (!bytes) return abs;
+        map[abs] = put(rel, bytes);
+        log("ok", map[abs]);
+        return map[abs];
+      })();
+      try { return await inflight[abs]; } finally { delete inflight[abs]; }
+    }
+
+    const wantImg = optImages.checked;
+    const wantFont = optFonts.checked;
+    const wantJs = optJs.checked;
+    const wantCss = optCss.checked;
+    const jobs = [];
+
+    doc.querySelectorAll("link[href]").forEach((el) => {
+      const rel = (el.getAttribute("rel") || "").toLowerCase();
+      const abs = joinUrl(finalUrl, el.getAttribute("href"));
+      if (rel.includes("stylesheet") && wantCss) jobs.push(["css", el, abs]);
+      else if ((rel.includes("icon") || rel.includes("apple")) && wantImg) jobs.push(["img", el, abs]);
+      else if (rel.includes("preload") && wantCss) jobs.push(["file", el, abs]);
+    });
+    if (wantJs) {
+      doc.querySelectorAll("script[src]").forEach((el) => {
+        jobs.push(["js", el, joinUrl(finalUrl, el.getAttribute("src"))]);
+      });
+    }
+    if (wantImg) {
+      doc.querySelectorAll("img[src]").forEach((el) => {
+        jobs.push(["img", el, joinUrl(finalUrl, el.getAttribute("src"))]);
+      });
+      doc.querySelectorAll("source[src], video[poster], image[href], use[href]").forEach((el) => {
+        const raw = el.getAttribute("src") || el.getAttribute("poster") || el.getAttribute("href");
+        if (raw) jobs.push(["img", el, joinUrl(finalUrl, raw)]);
+      });
+    }
+
+    setProgress(40, "assets", "");
+    let n = 0;
+    const pool = 8;
+    for (let i = 0; i < jobs.length; i += pool) {
+      if (signal.aborted) throw new DOMException("cancelled", "AbortError");
+      await Promise.all(jobs.slice(i, i + pool).map(async ([kind, el, abs]) => {
+        const fallback = kind === "css" ? "style.css" : kind === "js" ? "script.js" : "asset.bin";
+        const rel = await grab(abs, fallback);
+        n++;
+        setProgress(40 + Math.min(40, n), "assets", n + "/" + jobs.length);
+        if (!rel || rel === abs) return;
+        if (el.hasAttribute("href")) el.setAttribute("href", rel);
+        if (el.hasAttribute("src")) el.setAttribute("src", rel);
+        if (el.hasAttribute("poster")) el.setAttribute("poster", rel);
+      }));
+    }
+
+    if (wantCss) {
+      const cssNames = Object.keys(files).filter((k) => /\.css$/i.test(k));
+      for (const name of cssNames) {
+        let css = new TextDecoder().decode(files[name]);
+        const found = cssUrls(css, finalUrl);
+        await Promise.all(found.map(async (abs) => {
+          const ext = (abs.match(/\.([a-z0-9]+)(?:\?|$)/i) || [])[1] || "bin";
+          const isFont = /woff2?|ttf|otf|eot/i.test(ext);
+          const isImg = /png|jpe?g|gif|webp|svg|ico|avif/i.test(ext);
+          if (isFont && !wantFont) return;
+          if (isImg && !wantImg) return;
+          const rel = await grab(abs, "asset." + ext);
+          if (rel && rel !== abs) css = css.split(abs).join(rel);
+        }));
+        files[name] = new TextEncoder().encode(css);
+        packFiles[name] = files[name];
+      }
+    }
+
+    setProgress(88, "rewrite", "");
+    const outHtml = "<!DOCTYPE html>\n" + doc.documentElement.outerHTML;
+    files["index.html"] = new TextEncoder().encode(outHtml);
+    packFiles["index.html"] = files["index.html"];
+    setProgress(94, "zip", "");
+    const blob = zipStore(files);
+    const names = Object.keys(files);
+    bindZipBlob(blob, "XALIF-web2zip-" + (hostOf(finalUrl) || "site") + ".zip");
+    showResult({
+      filename: zipName,
+      source: finalUrl,
+      tree: { name: "package", type: "folder", children: names.map((name) => ({ type: "file", name: name.split("/").pop(), path: name, size: files[name].length })) },
+      files: names.map((path) => ({ path, name: path.split("/").pop(), size: files[path].length })),
+      file_count: names.length,
+      zip_size_label: formatBytes(blob.size),
+      type_counts: { img: names.filter((n) => /\.(png|jpe?g|gif|webp|svg|ico|avif)$/i.test(n)).length },
+      warnings: ["Packed on device."],
+    });
+    toast("Saved", "ok");
+  }
+
+  async function consumeSse(res) {
+    const reader = res.body.getReader();
+    const decoder = new TextDecoder();
+    let buf = "";
+    const flush = () => {
+      const parts = buf.split("\n\n");
+      buf = parts.pop() || "";
+      for (const part of parts) {
+        if (!part.trim()) continue;
+        const parsed = parseSseBlock(part);
+        if (parsed) handleEvent(parsed.event, parsed.data);
+      }
+    };
+    try {
+      while (true) {
+        const { value, done } = await reader.read();
+        if (done) break;
+        buf += decoder.decode(value, { stream: true });
+        flush();
+      }
+      buf += decoder.decode();
+      if (buf.trim()) {
+        const parsed = parseSseBlock(buf);
+        if (parsed) handleEvent(parsed.event, parsed.data);
+      }
+    } finally {
+      flush();
+    }
+  }
+
+  async function loadCsrf() {
+    if (!csrf) csrf = makeCsrf();
+  }
+
+  async function processUrl() {
+    const url = urlInput.value.trim();
+    if (!url) {
+      show(homeScreen);
+      toast("Enter a public http or https link.", "error");
+      urlInput.focus();
+      return;
+    }
+    if (!isPublicUrl(url)) {
+      show(homeScreen);
+      toast("Only public http/https pages.", "error");
+      urlInput.focus();
+      return;
+    }
+    show(progressPanel);
+    submitBtn.disabled = true;
+    term.innerHTML = "";
+    packFiles = Object.create(null);
+    setProgress(4, "fetch", "");
+    log("sys", url);
+    abortCtrl = new AbortController();
+    try {
+      await clientPack(url, abortCtrl.signal);
+    } catch (err) {
+      if (err.name === "AbortError" || /cancel/i.test(err.message || "")) {
+        if (!finishPartial()) {
+          setProgress(0, "fetch", "");
+          toast("Stopped", "error");
+        }
+      } else {
+        const msg = friendlyError(err);
+        setProgress(0, "fetch", "");
+        log("err", msg);
+        fail(msg);
+      }
+    } finally {
+      submitBtn.disabled = false;
+      abortCtrl = null;
+    }
+  }
+
+  form.addEventListener("submit", (e) => { e.preventDefault(); saveOptions(); processUrl(); });
+  document.addEventListener("keydown", (e) => {
+    if ((e.ctrlKey || e.metaKey) && e.key === "Enter") { e.preventDefault(); processUrl(); }
+  });
+  cancelBtn.addEventListener("click", () => { if (abortCtrl) abortCtrl.abort(); });
+  [optImages, optFonts, optJs, optCss, optInline].forEach((el) => el.addEventListener("change", saveOptions));
+  optPage.addEventListener("change", () => setDepth(optPage.checked ? "0" : "1"));
+  optLinks.addEventListener("change", () => setDepth(optLinks.checked ? "1" : "0"));
+  treeSearch.addEventListener("input", () => {
+    if (!lastResult) return;
+    fileTree.innerHTML = "";
+    fileTree.appendChild(renderTree(lastResult.tree, treeSearch.value));
+  });
+  copyUrlBtn.addEventListener("click", async () => {
+    try { await navigator.clipboard.writeText(urlInput.value.trim()); } catch { /* silent */ }
+  });
+  shareBtn.addEventListener("click", async () => {
+    if (!zipBlob) return;
+    const types = ["application/zip", "application/octet-stream"];
+    for (const type of types) {
+      const file = new File([zipBlob], zipName, { type });
+      try {
+        if (!navigator.share) break;
+        await navigator.share({ files: [file], title: zipName, text: zipName });
+        return;
+      } catch (err) {
+        if (err && err.name === "AbortError") return;
+      }
+    }
+    const a = document.createElement("a");
+    a.href = zipUrl || URL.createObjectURL(zipBlob);
+    a.download = zipName;
+    a.rel = "noopener";
+    a.click();
+  });
+  anotherBtn.addEventListener("click", () => show(homeScreen));
+  loadOptions();
+  syncDepthUi();
+  renderHistory();
+  loadCsrf();
+})();
+
+  </script>
+</body>
+</html>
